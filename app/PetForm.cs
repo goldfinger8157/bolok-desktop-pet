@@ -405,7 +405,7 @@ public sealed class PetForm : Form, IGameHost
     bool IGameHost.Busy => InGame || b.P.Stage == "egg";
     GameLayer IGameHost.OpenLayer(Rectangle field, MouseEventHandler down, MouseEventHandler up, Action quit) { gameFocus = Native.GetForegroundWindow(); return OpenLayer(field, down, up, quit); }
     void IGameHost.CloseLayer() => CloseLayer();
-    void IGameHost.ShowPet(bool show) { if (show) { Show(); Native.Topmost(Handle); } else Hide(); }
+    void IGameHost.ShowPet(bool show) { if (show) { Show(); Native.EnsureTopmost(Handle); } else Hide(); }
     void IGameHost.Save() => Save();
     Sprites? IGameHost.SpritesOf(string id) => SpritesFor(id);
     bool IGameHost.HitPet(int x, int y, int pad) // 지금 본체 창에 그려진 그림의 픽셀로 본다
@@ -571,8 +571,8 @@ public sealed class PetForm : Form, IGameHost
 
     void RaiseAboveHome()
     {
-        foreach (var o in overlays) Native.Topmost(o.Handle);
-        if (!b.Behind) Native.Topmost(Handle);   // 창 뒤에 숨어 있는 동안은 앞으로 끌어내지 않는다 (agy 검토 사소)
+        foreach (var o in overlays) Native.EnsureTopmost(o.Handle);
+        if (!b.Behind && !Native.EnsureTopmost(Handle)) Dbg.Log("z-stuck", ("x", (int)b.X), ("y", (int)b.Y)); // 창 뒤에 숨어 있는 동안은 앞으로 끌어내지 않는다 (agy 검토 사소). 항상 위가 빠져 있었으면 다시 걸고 남긴다
     }
 
     // 방석·집을 끄는 동안: 물건 창이 옮겨진 그 자리에서 펫 창도 같이 옮긴다 (프레임을 기다리면 물건만 앞서가고 펫이 뒤처져 물건 뒤로 가는 것처럼 보인다)

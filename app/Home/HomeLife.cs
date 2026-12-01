@@ -52,7 +52,7 @@ sealed class HomeLife : IDisposable
     double nextDragRaise;
 
     public bool Headless;                          // 창을 안 만든다 (자가 검사·그려 보기)
-    public Action<IntPtr> Topmost = Native.Topmost; // 창 하나를 같은 항상 위 층의 맨 위로 (자가 검사는 기록으로 바꾼다)
+    public Action<IntPtr> Topmost = h => Native.EnsureTopmost(h); // 창 하나를 같은 항상 위 층의 맨 위로, 빠져 있었으면 다시 건다 (자가 검사는 기록으로 바꾼다)
     public Action? RaiseAbove;                     // 물건 위에 올릴 나머지: Overlay → 펫 순서 (PetForm 이 준다)
     public Action? PetFollow;                      // 물건을 끄는 동안 펫 창을 같은 프레임에 옮긴다 (PetForm 이 준다)
     public const double DragRaiseSec = .1;         // 끄는 동안 창 순서를 다시 거는 간격

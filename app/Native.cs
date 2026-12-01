@@ -31,6 +31,20 @@ static class Native
 
     public static void Topmost(IntPtr hwnd) => SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
+    public static bool IsTopmost(IntPtr hwnd) => ((long)GetWindowLongPtr(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+
+    // 항상 위로 올리고, 안 올라갔으면 한 번 내렸다가 다시 올린다.
+    // 창 뒤에 숨었다(그 창 바로 아래로 내려갔다) 나온 뒤 HWND_TOPMOST 만으로는 윈도우가 무시하고 항상 위 표시가 빠진 채로 남는 일이 있었다 —
+    // 최대화한 창 뒤로 볼록이만 깔리고 느낌표·방석은 위에 보였다 (YELL 2026-12-01). NOTOPMOST → TOPMOST 는 바로 풀렸다
+    public static bool EnsureTopmost(IntPtr hwnd)
+    {
+        Topmost(hwnd);
+        if (IsTopmost(hwnd)) return true;
+        NotTopmost(hwnd);
+        Topmost(hwnd);
+        return false;
+    }
+
     static readonly IntPtr HWND_NOTOPMOST = new(-2);
     const int GWL_EXSTYLE = -20, DWMWA_EXTENDED_FRAME_BOUNDS = 9, DWMWA_CLOAKED = 14, GW_HWNDPREV = 3;
 
