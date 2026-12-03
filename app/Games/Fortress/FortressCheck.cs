@@ -548,7 +548,7 @@ sealed partial class FortressGame
                 $"세진 포탄은 크게 터진다 ({gun.Name}): {hot.Blasts.Count}번 중 {big}번 (새끼 탄도 물려받는다)");
             if (gun.Drill > 0) Expect(hot.Blasts[^1].Y > plain.Blasts[^1].Y + gun.Drill * .3, $"세진 드릴탄은 더 깊이 판다: {plain.Blasts[^1].Y:F0} → {hot.Blasts[^1].Y:F0}");
             for (int i = 0; i < 60 * 3 && hot.W.MyTurn; i++) hot.W.Update(1 / 60.0);
-            Expect(!hot.W.MyTurn && !hot.W.StormOn && !hot.W.StormUsed, $"한 발을 세지게 한 폭풍은 그 발이 끝나면 사라진다 ({gun.Name})");
+            Expect(!hot.W.MyTurn && hot.W.StormOn && hot.W.StormLeft == 1 && !hot.W.StormUsed, $"세지게 한 폭풍도 상대 차례까지 남는다 ({gun.Name})");
         }
 
         // 뜨는 자리와 때: 양쪽이 계산대로 쏘는 판들을 돌려 보며 폭풍이 뜰 때마다 본다
@@ -584,7 +584,7 @@ sealed partial class FortressGame
                     int life = w.Turns - born;
                     longest = Math.Max(longest, life);
                     if (spent) used++;
-                    Expect(life <= Fortress.StormTurns && (life == Fortress.StormTurns || spent), $"폭풍은 두 차례 떠 있거나 한 발을 세지게 하고 사라진다 (씨 {seed}): {life}차례, 씀 {spent}");
+                    Expect(life == Fortress.StormTurns, $"폭풍은 써도 늘 두 차례(양쪽 한 번씩) 떠 있다 (씨 {seed}): {life}차례, 씀 {spent}");
                 }
                 wasOn = w.StormOn;
             }

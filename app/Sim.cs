@@ -818,6 +818,7 @@ static class Sim
         o.WriteLine(Gestures.Check());
         o.WriteLine(Weather.Check());
         o.WriteLine(HomeCheck.Check(k)); // 방석·집
+        o.WriteLine(EggPick.Check()); // 새 알의 종
         LangChecks();
         MemoryChecks();
         ClickChecks(k);

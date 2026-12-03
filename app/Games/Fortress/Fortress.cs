@@ -92,7 +92,7 @@ public sealed class Fortress
     public Phase Stage = Phase.Turn;
     public double StormX, StormY, StormR;         // 파워업 폭풍 가운데와 반지름
     public int StormLeft;                         // 폭풍이 떠 있을 남은 차례 수 (0 이면 없다)
-    public bool StormUsed;                        // 이번 발을 세지게 했다: 차례가 넘어갈 때 사라진다
+    public bool StormUsed;                        // 이번 발을 세지게 했다 (파워업 소리를 한 번만): 차례가 넘어가면 지운다
     public bool StormOn => StormLeft > 0;
     public int Turns { get; private set; }        // 지금이 몇 번째 차례인가 (첫 차례가 1)
     public Action<string>? OnEvent;
@@ -534,7 +534,8 @@ public sealed class Fortress
         (MyTurn, TurnAt, ChargeFrom, Stage) = (mine, Clock, -1, Phase.Turn);
         Wind = Math.Round((rng.NextDouble() * 2 - 1) * 10) / 10;
         Turns++;
-        if (StormOn) { if (StormUsed || --StormLeft <= 0) (StormLeft, StormUsed) = (0, false); }
+        // 폭풍은 써도 사라지지 않고 늘 두 차례(양쪽 한 번씩) 떠 있다 — 한 발에 쓰면 사라져서 먼저 쏘는 쪽만 계속 세지던 것 (YELL 2026-12-03: 「두턴은 해야지」)
+        if (StormOn) { StormUsed = false; if (--StormLeft <= 0) StormLeft = 0; }
         else if (Turns > 2 && rng.NextDouble() < StormChance) SpawnStorm();
         (cpuStep, cpuAt, planning) = (0, Clock + 1.2, false);
         OnEvent?.Invoke("turn");

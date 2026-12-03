@@ -1166,12 +1166,8 @@ public sealed class PetForm : Form, IGameHost
             ("quiet", Weather.Quiet(InGame, b.P, Afk())), ("asleep", b.P.Asleep), ("game", InGame), ("mode", b.Mode.ToString()));
     }
 
-    // 새 알의 종: 34종 중 아무나 (처음 알도, 풀어준 뒤 오는 알도)
-    string RandomSpecies()
-    {
-        var all = sprites.SpeciesList.ToList();
-        return all[Random.Shared.Next(all.Count)];
-    }
+    // 새 알의 종: 한 번도 안 나온 종이 먼저, 이미 나온 종(도감)은 아주 드물게 (EggPick)
+    string RandomSpecies() => EggPick.Pick(sprites.SpeciesList.ToList(), met, Random.Shared);
 
     // 알이 깨지면 도감에 올리고 알려 준다
     void WatchHatch()
