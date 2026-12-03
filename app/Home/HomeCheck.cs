@@ -878,12 +878,21 @@ static class HomeCheck
             var entries = item.Items.OfType<ToolStripMenuItem>().Where(m => m.Tag is string).ToList();
             Expect(entries.Select(m => (string)m.Tag!).SequenceEqual(new[] { "donut", "futon", "kennel", "cattree" }), "물건 메뉴: 받은 방석 → 받은 집이 다 나온다");
             Expect(entries.Count(m => m.Checked) == 1 && (string)entries.Single(m => m.Checked).Tag! == "futon", "물건 메뉴: 체크는 놓인 하나에만");
-            Expect(item.Items.OfType<ToolStripSeparator>().Count() == 2 && item.Items[^1].Text == L.T("menu.home_reset"), "물건 메뉴: 분리선·제자리로");
+            Expect(item.Items.OfType<ToolStripSeparator>().Count() == 2 && item.Items[^2].Text == L.T("menu.home_reset") && item.Items[^1].Text == L.T("menu.home_hide"), "물건 메뉴: 분리선·제자리로·숨기기");
             entries.Single(m => (string)m.Tag! == "kennel").PerformClick();
             e.Step(.1);
             Expect(Only(e, true) && e.H.Book.Active == "kennel", "물건 메뉴에서 집을 고르면 집 하나로 바뀐다");
             foreach (var m in item.Items.Cast<ToolStripItem>().ToList()) { m.Image?.Dispose(); m.Dispose(); }
             foreach (var m in drops.SelectMany(d => d.DropDownItems.Cast<ToolStripItem>()).ToList()) { m.Image?.Dispose(); }
+            // 물건 메뉴 「숨기기」: 물건이 사라지고, 펫 메뉴에서 다시 꺼낼 수 있다
+            using (var item2 = HomeMenu.ItemMenu(e.H, art, 32))
+            {
+                item2.Items[^1].PerformClick(); e.Step(.1);
+                Expect(e.H.Book.Hidden && e.ShownCount == 0, "물건 메뉴 숨기기: 물건이 안 보인다");
+                e.H.SetHidden(false); e.Step(.1);
+                Expect(!e.H.Book.Hidden && e.ShownCount == 1, "펫 메뉴에서 다시 꺼내면 그 자리에");
+                foreach (var m in item2.Items.Cast<ToolStripItem>().ToList()) { m.Image?.Dispose(); m.Dispose(); }
+            }
             // 제자리로: 하나의 자리가 기본 자리로
             e.H.ResetSpot(); e.Step(.1);
             Expect(e.ShownCount == 1 && e.H.Book.At![0] > area.Right - 300 && e.H.Book.At[1] == floor, "제자리로: 하나의 자리가 기본 자리로");

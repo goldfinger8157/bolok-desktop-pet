@@ -14,7 +14,7 @@ static class HomeMenu
         return m;
     }
 
-    // 물건을 오른쪽 클릭: 받은 방석 ([작은 그림] 이름) — 분리선 — 받은 집 — 분리선 — 「제자리로」. 놓인 하나만 체크, 다른 종류를 고르면 그것으로 바뀐다
+    // 물건을 오른쪽 클릭: 받은 방석 ([작은 그림] 이름) — 분리선 — 받은 집 — 분리선 — 「제자리로」 · 「숨기기」. 놓인 하나만 체크, 다른 종류를 고르면 그것으로 바뀐다
     // (받은 것이 없는 종류는 그 묶음을 뺀다. 그려 보기도 이걸 쓴다)
     public static ContextMenuStrip ItemMenu(HomeLife h, HomeArt art, int px)
     {
@@ -29,6 +29,7 @@ static class HomeMenu
         }
         if (menu.Items.Count > 0) menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(L.T("menu.home_reset"), null, (_, _) => h.ResetSpot());
+        menu.Items.Add(L.T("menu.home_hide"), null, (_, _) => h.SetHidden(true)); // 물건 자체에서도 숨긴다 (다시 꺼내기는 펫 메뉴 「집·방석 ▸ 숨기기」 체크 해제) (YELL 2026-12-04)
         return menu;
     }
 
