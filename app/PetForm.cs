@@ -229,9 +229,54 @@ public sealed class PetForm : Form, IGameHost
         }
     }
 
+    // 작업 표시줄 높이·위치가 바뀌면 작업 영역(바닥)만 바뀌고 DisplaySettingsChanged 는 오지 않는다:
+    // 2초마다 모니터 모양과 작업 영역을 견줘서, 모니터가 바뀌었으면 다시 다 만들고 바닥만 바뀌었으면 바닥을 옮긴다
+    // (YELL 2026-12-07: 「작업표시줄 1칸 → 2칸으로 바꾸고 던지면 1칸 높이에서 튕긴다, 악세사리도 1칸 높이쯤에」)
+    string screenSig = "", workSig = "";
+    long nextWorkCheck;
+
+    void WatchWorkArea()
+    {
+        long t = Environment.TickCount64;
+        if (t < nextWorkCheck) return;
+        nextWorkCheck = t + 2000;
+        var all = Screen.AllScreens;
+        string sSig = string.Join(" ", all.Select(s => s.Bounds.ToString())), wSig = string.Join(" ", all.Select(s => s.WorkingArea.ToString()));
+        bool first = screenSig == "";
+        (string oldS, string oldW) = (screenSig, workSig);
+        (screenSig, workSig) = (sSig, wSig);
+        if (first || (sSig == oldS && wSig == oldW)) return;
+        if (sSig != oldS || all.Length != b.World.Areas.Count) { ReloadScreens(); return; }
+        ReloadWorkAreas(all.Select(s => s.WorkingArea).ToList());
+    }
+
+    void ReloadWorkAreas(List<Rectangle> now)
+    {
+        var old = b.World.Areas;
+        double gap = b.K.FloorGap;
+        for (int i = 0; i < old.Count && i < now.Count; i++)
+        {
+            var (o, n) = (old[i], now[i]);
+            if (o == n) continue;
+            double of = o.Bottom - gap, nf = n.Bottom - gap;
+            bool OnOldFloor(double x, double y) => x >= o.Left && x <= o.Right && Math.Abs(y - of) < 3;
+            if (OnOldFloor(b.X, b.Y)) b.Y = nf;                                                            // 바닥에 서 있던 볼록이는 새 바닥으로
+            if (clover.State == Clover.Phase.Ground && OnOldFloor(clover.X, clover.Y)) clover.Y = nf;      // 바닥에 떨어진 머리 장식도
+            home.FollowFloor(o, n, gap);                                                                   // 바닥에 놓인 방석·집도
+        }
+        b.World = new World(now);
+        b.Settle();
+        home.Settle();
+        hud.PlaceAt(Screen.PrimaryScreen!.WorkingArea);
+        foreach (var o in overlays) o.Invalidate();
+        Invalidate();
+        Dbg.Log("workarea-changed", ("screens", DescribeScreens()));
+    }
+
     void ReloadScreens() // 모니터를 꽂거나 뺐을 때
     {
         b.World = new World(Screen.AllScreens.Select(s => s.WorkingArea));
+        (screenSig, workSig) = (string.Join(" ", Screen.AllScreens.Select(s => s.Bounds.ToString())), string.Join(" ", Screen.AllScreens.Select(s => s.WorkingArea.ToString())));
         b.Settle();
         home.Settle(); // 자리가 어느 모니터에도 안 들면 가장 가까운 모니터 바닥으로, 겹치면 방석을 옆으로
         scaledFor = default;
@@ -522,6 +567,7 @@ public sealed class PetForm : Form, IGameHost
         dev?.Poll(fps, frameMs);
 
         if (b.Now > nextSave) { nextSave = b.Now + 60; Save(); }
+        WatchWorkArea();
         ApplyZOrder();
         double took = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         frameMs = frameMs * .95 + .05 * took;

@@ -422,6 +422,16 @@ sealed class HomeLife : IDisposable
     }
 
     // 모니터가 바뀌었다 (뺐다·해상도): 자리가 어느 작업 영역에도 안 들면 가장 가까운 모니터 안으로 눌러 저장 칸에도 적는다
+    // 작업 표시줄 높이가 바뀌어 바닥이 옮겨졌다: 옛 바닥에 놓여 있던 물건은 새 바닥으로 (창 위·허공에 둔 것은 그대로)
+    public void FollowFloor(Rectangle oldArea, Rectangle newArea, double gap)
+    {
+        if (Book.At is not { } at) return;
+        if (at[0] < oldArea.Left || at[0] > oldArea.Right || Math.Abs(at[1] - (oldArea.Bottom - gap)) >= 3) return;
+        Book.At = new[] { at[0], newArea.Bottom - gap };
+        dirty = true;
+        Dbg.Log("home-floor", ("y", (int)Book.At[1]));
+    }
+
     public void Settle()
     {
         if (ActiveSlot is { Item: { } it } s && Book.At is { } at)

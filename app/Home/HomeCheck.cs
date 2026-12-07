@@ -896,6 +896,14 @@ static class HomeCheck
             // 제자리로: 하나의 자리가 기본 자리로
             e.H.ResetSpot(); e.Step(.1);
             Expect(e.ShownCount == 1 && e.H.Book.At![0] > area.Right - 300 && e.H.Book.At[1] == floor, "제자리로: 하나의 자리가 기본 자리로");
+            // 작업 표시줄이 두 칸이 되어 바닥이 올라갔다: 바닥에 놓인 물건은 새 바닥으로, 허공에 둔 것은 그대로 (YELL 2026-12-07)
+            var taller = new Rectangle(area.X, area.Y, area.Width, area.Height - 48);
+            e.H.FollowFloor(area, taller, k.FloorGap);
+            Expect(e.H.Book.At![1] == taller.Bottom - k.FloorGap, $"작업 표시줄이 커지면 바닥의 물건도 새 바닥으로 ({e.H.Book.At[1]:0})");
+            e.H.Book.At = new[] { e.H.Book.At[0], 500.0 };
+            e.H.FollowFloor(taller, area, k.FloorGap);
+            Expect(e.H.Book.At[1] == 500, "허공에 둔 물건은 바닥을 따라가지 않는다");
+            e.H.ResetSpot(); e.Step(.1);
         }
 
         // 놓인 하나로: 낮잠·밤잠·자리 비움 잠이 모두 방석이든 집이든 그 하나로 간다 (진짜 HomeLife 자리로)
